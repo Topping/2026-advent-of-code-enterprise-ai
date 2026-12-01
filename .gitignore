@@ -1,0 +1,26 @@
+# Gradle & Build Artifacts
+.gradle/
+build/
+out/
+target/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs & OS Artifacts
+*.log
+.DS_Store
+Thumbs.db
+
+# Advent of Code Terms of Service & Enterprise Zero-Trust Data Sovereignty
+# Personal puzzle inputs are NEVER committed to source control.
+**/inputs/personal/
+inputs/personal/
+*.personal.txt

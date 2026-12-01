@@ -1,0 +1,80 @@
+name: Enterprise Governance CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      build_native:
+        description: "Also compile GraalVM Native Executable (requires container/Mandrel)"
+        required: false
+        default: "false"
+
+jobs:
+  enterprise-governance-audit:
+    name: Java 25 + Quarkus 4 + Anti-YAGNI ArchUnit Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Eclipse Temurin Java 25 LTS
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Execute Enterprise Governance Audit (Unit + Quarkus + ArchUnit)
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew enterpriseGovernanceAudit --no-daemon
+          else
+            gradle enterpriseGovernanceAudit --no-daemon
+          fi
+
+      - name: Execute Day 00 CLI Smoke Test
+        run: |
+          if [ -f ./gradlew ]; then
+            ./gradlew :aoc-runner:quarkusBuild --no-daemon
+          else
+            gradle :aoc-runner:quarkusBuild --no-daemon
+          fi
+          java -jar aoc-runner/build/quarkus-app/quarkus-run.jar --day=0 --part=1
+          java -jar aoc-runner/build/quarkus-app/quarkus-run.jar --day=0 --part=2
+
+  supersonic-subatomic-native-build:
+    name: Supersonic Subatomic GraalVM Native Build
+    needs: enterprise-governance-audit
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_native == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Eclipse Temurin Java 25 LTS
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Build Quarkus Native Executable via Mandrel Builder Image
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew :aoc-runner:build -Dquarkus.native.enabled=true -Dquarkus.native.container-build=true --no-daemon
+          else
+            gradle :aoc-runner:build -Dquarkus.native.enabled=true -Dquarkus.native.container-build=true --no-daemon
+          fi

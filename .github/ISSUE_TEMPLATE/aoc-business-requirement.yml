@@ -1,0 +1,47 @@
+name: "Advent of Code Business Requirement (PM Intake)"
+description: "Formal business intake ticket for an Advent of Code 2026 daily puzzle initiative"
+title: "[AOC-2026-DXX] "
+labels: ["epic:north-pole-2026", "type:feature-intake", "needs-architecture-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Product Management Office (PMO)** — All festive algorithm requests must demonstrate Q4 OKR alignment prior to engineering allocation.
+  - type: input
+    id: okr
+    attributes:
+      label: "North Pole Q4 OKR Alignment"
+      placeholder: "e.g., KR-4.2: Reduce Sleigh Telemetry Latency by 0.0003% via Enterprise AI Synergy"
+    validations:
+      required: true
+  - type: textarea
+    id: user_story
+    attributes:
+      label: "Enterprise User Story"
+      value: |
+        **As a** Principal Reindeer Logistics Coordinator
+        **I want** an over-engineered, Quarkus-native, pattern-compliant microservice CLI
+        **So that** Santa's workshop achieves SOC2-ready deterministic numerical outcomes.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: "Acceptance Criteria & Sample Verification"
+      placeholder: |
+        - [ ] Sample input produces exact expected answer
+        - [ ] Personal input verified locally (never committed)
+        - [ ] Runtime Pattern Quota >= 8 distinct patterns
+        - [ ] ArchUnit & `./gradlew enterpriseGovernanceAudit` pass with 0 violations
+    validations:
+      required: true
+  - type: dropdown
+    id: tshirt_size
+    attributes:
+      label: "T-Shirt Size & Fibonacci Inflation"
+      options:
+        - "XL (13 Story Points — Standard GoF Minimum)"
+        - "XXL (21 Story Points — Graph/DP/Interpreter Required)"
+        - "XXXL (34 Story Points — Mid-Sprint Scope Creep Expected)"
+    validations:
+      required: true

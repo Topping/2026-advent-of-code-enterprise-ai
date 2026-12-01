@@ -1,0 +1,28 @@
+name: "Mid-Sprint Scope Creep Change Request (Part 2)"
+description: "Urgent Part 2 stakeholder pivot filed mid-sprint by Product Management"
+title: "[SCOPE-CREEP][AOC-2026-DXX-P2] "
+labels: ["epic:north-pole-2026", "scope-creep:part-2", "needs-architecture-review"]
+body:
+  - type: input
+    id: parent_issue
+    attributes:
+      label: "Linked Part 1 Issue"
+      placeholder: "#1"
+    validations:
+      required: true
+  - type: textarea
+    id: executive_pivot
+    attributes:
+      label: "Executive Stakeholder Pivot Justification"
+      placeholder: "Explain why Part 1's requirements were suddenly invalidated by Q4 steering feedback."
+    validations:
+      required: true
+  - type: textarea
+    id: part2_criteria
+    attributes:
+      label: "Part 2 Acceptance Criteria"
+      placeholder: |
+        - [ ] Extended via GoF Strategy / Visitor / Abstract Factory without breaking Part 1
+        - [ ] Sample & personal Part 2 outputs verified
+    validations:
+      required: true
