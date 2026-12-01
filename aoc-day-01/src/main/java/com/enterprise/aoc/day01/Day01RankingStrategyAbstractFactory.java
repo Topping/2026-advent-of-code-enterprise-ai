@@ -21,18 +21,25 @@ public class Day01RankingStrategyAbstractFactory
         implements EnterpriseAbstractFactory<Day01FrequencyRankingStrategy, PuzzleDayCoordinate> {
 
     private final Day01TopThreeMultiplicativeStrategy topThreeMultiplicativeStrategy;
+    private final Day01BottomThreeMultiplicativeStrategy bottomThreeMultiplicativeStrategy;
 
     protected Day01RankingStrategyAbstractFactory() {
         this.topThreeMultiplicativeStrategy = null;
+        this.bottomThreeMultiplicativeStrategy = null;
     }
 
     @Inject
     public Day01RankingStrategyAbstractFactory(
-            Day01TopThreeMultiplicativeStrategy topThreeMultiplicativeStrategy
+            Day01TopThreeMultiplicativeStrategy topThreeMultiplicativeStrategy,
+            Day01BottomThreeMultiplicativeStrategy bottomThreeMultiplicativeStrategy
     ) {
         this.topThreeMultiplicativeStrategy = Objects.requireNonNull(
                 topThreeMultiplicativeStrategy,
                 "topThreeMultiplicativeStrategy must not be null"
+        );
+        this.bottomThreeMultiplicativeStrategy = Objects.requireNonNull(
+                bottomThreeMultiplicativeStrategy,
+                "bottomThreeMultiplicativeStrategy must not be null"
         );
     }
 
@@ -46,9 +53,8 @@ public class Day01RankingStrategyAbstractFactory
         );
         return switch (coordinate.part()) {
             case 1 -> topThreeMultiplicativeStrategy;
-            default -> throw new IllegalArgumentException(
-                    "Unsupported Day 01 part (awaiting Part 2 Change Request): " + coordinate.part()
-            );
+            case 2 -> bottomThreeMultiplicativeStrategy;
+            default -> throw new IllegalArgumentException("Unsupported Day 01 part: " + coordinate.part());
         };
     }
 }

@@ -59,7 +59,8 @@ class Day01EnterpriseSolutionTest {
         var minCardinalitySpecification = new Day01MinimumCardinalitySpecification();
         var visitor = new Day01ManifestAstVisitor();
         topThreeStrategy = new Day01TopThreeMultiplicativeStrategy(visitor, minCardinalitySpecification);
-        var strategyFactory = new Day01RankingStrategyAbstractFactory(topThreeStrategy);
+        var bottomThreeStrategy = new Day01BottomThreeMultiplicativeStrategy(visitor, minCardinalitySpecification);
+        var strategyFactory = new Day01RankingStrategyAbstractFactory(topThreeStrategy, bottomThreeStrategy);
 
         var part1Solver = new Day01Part1EnterpriseSolver(
                 repository,
@@ -69,9 +70,17 @@ class Day01EnterpriseSolutionTest {
                 validIdSpecification,
                 strategyFactory
         );
+        var part2Solver = new Day01Part2EnterpriseSolver(
+                repository,
+                sanitizationChainFactory,
+                streamGathererFactory,
+                flyweightCache,
+                validIdSpecification,
+                strategyFactory
+        );
 
         deliveryFacade = new EnterprisePuzzleDeliveryFacade(
-                List.of(part1Solver),
+                List.of(part1Solver, part2Solver),
                 new EnterprisePuzzleCommandBusMediator(eventStub),
                 new EnterpriseAiSynergyDecoratorAdapter(eventStub),
                 new ConsoleExecutiveSummaryReportAdapter()
@@ -92,6 +101,25 @@ class Day01EnterpriseSolutionTest {
         var verified = assertInstanceOf(PuzzleExecutionOutcome.VerifiedPuzzleAnswer.class, outcome);
 
         assertEquals("186276", verified.answer());
+        assertTrue(verified.executedPatterns().size() >= 10,
+                "Expected >= 10 distinct runtime patterns, got: " + verified.executedPatterns());
+        assertEquals(3, capturedEvents.size());
+    }
+
+    @Test
+    void part2DeliversVerifiedSampleAnswerAndExecutesPatternQuota() {
+        var request = new PuzzleExecutionRequest(
+                new PuzzleDayCoordinate(2026, 1, 2),
+                "inputs/examples/day-01.txt",
+                "TEST-D01-P2",
+                true,
+                8
+        );
+
+        PuzzleExecutionOutcome outcome = deliveryFacade.deliverSolution(request);
+        var verified = assertInstanceOf(PuzzleExecutionOutcome.VerifiedPuzzleAnswer.class, outcome);
+
+        assertEquals("193050", verified.answer());
         assertTrue(verified.executedPatterns().size() >= 10,
                 "Expected >= 10 distinct runtime patterns, got: " + verified.executedPatterns());
         assertEquals(3, capturedEvents.size());

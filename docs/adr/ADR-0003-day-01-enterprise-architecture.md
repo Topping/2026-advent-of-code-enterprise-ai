@@ -55,4 +55,7 @@ We prescribe a dedicated Gradle subproject `:aoc-day-01` under package `com.ente
 - **Part 1 Synthetic Example (`day-01.txt`, 21 records):**
   - Top 3 most frequent container IDs: `57` (6x), `43` (5x), `76` (4x)
   - Expected verified answer: **`186276`** (`57 * 43 * 76`)
-- **Part 2:** Deferred pending Product Management mid-sprint Change Request (`scope-creep:part-2`).
+- **Part 2 Synthetic Example (`day-01.txt`, 21 records):**
+  - Bottom 3 least frequent container IDs: `55` (1x), `45` (2x), `78` (3x)
+  - Expected verified answer: **`193050`** (`45 * 78 * 55`)
+  - Implemented via `Day01BottomThreeMultiplicativeStrategy` + `Day01Part2EnterpriseSolver` (`@EnterpriseDay(day = 1, part = 2)`) vended by `Day01RankingStrategyAbstractFactory`, reusing `Day01MinimumCardinalitySpecification` and post-ranking `EnterpriseMemento` checkpoints.
