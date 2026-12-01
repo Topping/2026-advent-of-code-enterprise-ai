@@ -7,6 +7,7 @@ dependencies {
     testImplementation(project(":aoc-core-application"))
     testImplementation(project(":aoc-core-infrastructure"))
     testImplementation(project(":aoc-day-00"))
+    testImplementation(project(":aoc-day-01"))
     testImplementation(project(":aoc-runner"))
 
     testImplementation("com.tngtech.archunit:archunit-junit5:$archunitVersion")
