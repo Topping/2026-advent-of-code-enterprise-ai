@@ -2,6 +2,8 @@ package com.enterprise.aoc.day01;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.enterprise.aoc.application.EnterprisePuzzleCommandBusMediator;
@@ -27,6 +29,8 @@ class Day01EnterpriseSolutionTest {
 
     private List<EnterpriseDomainEvent> capturedEvents;
     private EnterprisePuzzleDeliveryFacade deliveryFacade;
+    private Day01TopThreeMultiplicativeStrategy topThreeStrategy;
+    private Day01ContainerIdFlyweightCache flyweightCache;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -50,19 +54,19 @@ class Day01EnterpriseSolutionTest {
         var repository = new ClasspathPuzzleInputRepositoryAdapter(eventStub);
         var sanitizationChainFactory = new ZeroTrustInputSanitizationChainFactory();
         var streamGathererFactory = new EnterpriseStreamGathererFactory();
-        var flyweightCache = new Day01ContainerIdFlyweightCache();
-        var specification = new Day01ValidContainerIdSpecification();
+        flyweightCache = new Day01ContainerIdFlyweightCache();
+        var validIdSpecification = new Day01ValidContainerIdSpecification();
+        var minCardinalitySpecification = new Day01MinimumCardinalitySpecification();
         var visitor = new Day01ManifestAstVisitor();
-        var strategyFactory = new Day01RankingStrategyAbstractFactory(
-                new Day01TopThreeMultiplicativeStrategy(visitor)
-        );
+        topThreeStrategy = new Day01TopThreeMultiplicativeStrategy(visitor, minCardinalitySpecification);
+        var strategyFactory = new Day01RankingStrategyAbstractFactory(topThreeStrategy);
 
         var part1Solver = new Day01Part1EnterpriseSolver(
                 repository,
                 sanitizationChainFactory,
                 streamGathererFactory,
                 flyweightCache,
-                specification,
+                validIdSpecification,
                 strategyFactory
         );
 
@@ -108,5 +112,58 @@ class Day01EnterpriseSolutionTest {
 
         assertEquals(99, failure.requiredMinimumPatterns());
         assertTrue(failure.actualExecutedPatterns() < 99);
+    }
+
+    @Test
+    void minimumCardinalitySpecificationRejectsFewerThanThreeDistinctContainerIds() {
+        var context = Day01ManifestAnalysisContext.builder(new PuzzleDayCoordinate(2026, 1, 1))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(57L), 5L))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(43L), 4L))
+                .build();
+
+        assertThrows(IllegalArgumentException.class, () -> topThreeStrategy.executeStrategy(context));
+    }
+
+    @Test
+    void flexibleConstructorGuardRejectsNonPositiveContainerIds() {
+        assertThrows(IllegalArgumentException.class, () -> new Day01ContainerIdValueObject(0L));
+        assertThrows(IllegalArgumentException.class, () -> new Day01ContainerIdValueObject(-42L));
+    }
+
+    @Test
+    void multiplicativeStrategyProtectsAgainstLongOverflow() {
+        var context = Day01ManifestAnalysisContext.builder(new PuzzleDayCoordinate(2026, 1, 1))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(10_000_000L), 5L))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(10_000_000L), 4L))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(10_000_000L), 3L))
+                .build();
+
+        assertThrows(ArithmeticException.class, () -> topThreeStrategy.executeStrategy(context));
+    }
+
+    @Test
+    void deterministicTieBreakingAndFlyweightInterningWorkCorrectly() {
+        var first = flyweightCache.resolveContainerId(" 57 ");
+        var second = flyweightCache.resolveContainerId("57");
+        assertSame(first, second, "Flyweight cache must return identical interned reference");
+
+        var context = Day01ManifestAnalysisContext.builder(new PuzzleDayCoordinate(2026, 1, 1))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(10L), 3L))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(20L), 3L))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(30L), 3L))
+                .appendFrequencyNode(new Day01ContainerManifestNode.ContainerFrequencyEntryNode(
+                        new Day01ContainerIdValueObject(5L), 3L))
+                .build();
+
+        Day01FrequencyProductValueObject result = topThreeStrategy.executeStrategy(context);
+        assertEquals("6000", result.formattedAnswer());
     }
 }
