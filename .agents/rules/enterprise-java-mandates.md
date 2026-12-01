@@ -7,7 +7,7 @@ trigger: always_on
 When authoring or reviewing any Java module under `aoc-day-XX` or `aoc-core-*`:
 
 1. **No Naked Primitives Across Domain Boundaries**: Wrap parsed inputs and answers in subclasses of `AbstractEnterpriseValueObject<T>` using Java 25 Flexible Constructor Bodies (JEP 513).
-2. **CDI Discovery**: Every Gradle library module MUST include `src/main/resources/META-INF/beans.xml` (`bean-discovery-mode="all"`). Use `jakarta.*` annotations exclusively (never `javax.*`).
+2. **CDI Discovery**: Every Gradle library module MUST include `src/main/resources/META-INF/beans.xml` (`bean-discovery-mode="annotated"`). Use `jakarta.*` annotations exclusively (never `javax.*`).
 3. **No `final` Business Methods on `@ApplicationScoped` Beans**: Quarkus ArC client proxies subclass `@ApplicationScoped` beans and interceptors; `final` methods on proxied beans break CDI deployment.
 4. **Reflection-Free Native Readiness**: Register daily solvers as `@ApplicationScoped` beans implementing `PuzzleSolutionPort` with `@EnterpriseDay(day = X, part = Y)`. `EnterprisePuzzleDeliveryFacade` discovers them via `@All List<PuzzleSolutionPort>` with zero reflection.
 5. **Mandatory Pattern Quota**: Every `aoc-day-XX` module MUST contain >= 6 classes annotated with `@TextbookDesignPattern` spanning >= 6 distinct `DesignPatternType` entries, AND every declared pattern MUST record into `EnterpriseTelemetryContext` on the runtime hot path so `strictComplianceMode = true` (`--min-patterns=8`) passes.

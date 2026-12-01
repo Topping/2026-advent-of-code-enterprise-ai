@@ -26,7 +26,7 @@ List all `@TextbookDesignPattern` classes and runtime patterns executed on the h
 
 ### Mandatory 20-Point Enterprise Compliance Checklist
 - [ ] Branch follows `feat/AOC-2026-DXX-*` naming convention
-- [ ] Module includes `src/main/resources/META-INF/beans.xml` (`bean-discovery-mode="all"`)
+- [ ] Module includes `src/main/resources/META-INF/beans.xml` (`bean-discovery-mode="annotated"`)
 - [ ] Zero `javax.*` imports (Jakarta EE / Quarkus 4 compliant)
 - [ ] Zero `final` methods on `@ApplicationScoped` beans (ArC proxy safe)
 - [ ] Zero runtime reflection (GraalVM Native Image safe)

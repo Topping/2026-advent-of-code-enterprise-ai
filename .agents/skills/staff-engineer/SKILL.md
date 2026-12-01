@@ -22,7 +22,7 @@ description: >-
 1. **Branch & Module Scaffolding**:
    - Create branch `feat/AOC-2026-DXX-enterprise-solution` from `main`.
    - Register `:aoc-day-XX` in `settings.gradle.kts`, `aoc-runner/build.gradle.kts`, and `aoc-compliance-tests/build.gradle.kts`.
-   - Create `aoc-day-XX/build.gradle.kts` and `aoc-day-XX/src/main/resources/META-INF/beans.xml`.
+   - Create `aoc-day-XX/build.gradle.kts` and `aoc-day-XX/src/main/resources/META-INF/beans.xml` (`bean-discovery-mode="annotated"`).
    - Place the public sample input in `aoc-day-XX/src/main/resources/inputs/examples/day-XX.txt`.
 2. **Contract & Context Architecture**:
    - Define the day's Sealed AST Nodes (`*Node`), Strategy interface (`*Strategy`), Context + Builder + Memento (`*Context`), and shared Template Solver base (`AbstractDayXX*Solver`).
