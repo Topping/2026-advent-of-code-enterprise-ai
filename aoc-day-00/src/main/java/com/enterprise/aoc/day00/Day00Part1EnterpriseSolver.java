@@ -26,6 +26,10 @@ public class Day00Part1EnterpriseSolver extends AbstractDay00CalibrationSolver {
 
     private static final PuzzleDayCoordinate COORDINATE = new PuzzleDayCoordinate(2026, 0, 1);
 
+    protected Day00Part1EnterpriseSolver() {
+        super();
+    }
+
     @Inject
     public Day00Part1EnterpriseSolver(
             PuzzleInputRepositoryPort inputRepositoryPort,

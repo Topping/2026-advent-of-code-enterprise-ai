@@ -31,6 +31,15 @@ public abstract class AbstractDay00CalibrationSolver
     private final PositiveCalibrationSpecification positiveSpecification;
     private final Day00CalculationStrategyAbstractFactory strategyFactory;
 
+    protected AbstractDay00CalibrationSolver() {
+        this.inputRepositoryPort = null;
+        this.sanitizationChainFactory = null;
+        this.streamGathererFactory = null;
+        this.tokenFlyweightCache = null;
+        this.positiveSpecification = null;
+        this.strategyFactory = null;
+    }
+
     protected AbstractDay00CalibrationSolver(
             PuzzleInputRepositoryPort inputRepositoryPort,
             ZeroTrustInputSanitizationChainFactory sanitizationChainFactory,
