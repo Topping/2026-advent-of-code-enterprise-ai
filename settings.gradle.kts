@@ -23,6 +23,7 @@ include(
     ":aoc-core-application",
     ":aoc-core-infrastructure",
     ":aoc-day-00",
+    ":aoc-day-01",
     ":aoc-runner",
     ":aoc-compliance-tests"
 )
