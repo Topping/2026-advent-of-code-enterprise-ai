@@ -1,4 +1,4 @@
-val archunitVersion: String by project
+val archunitVersion = providers.gradleProperty("archunitVersion").get()
 
 dependencies {
     testImplementation(project(":aoc-core-spi"))

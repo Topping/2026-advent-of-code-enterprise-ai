@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Bootstraps Java 25 LTS (Eclipse Temurin), Gradle 9.9.3 Wrapper, and runs the Enterprise Governance Audit.
+    Bootstraps Java 25 LTS (Eclipse Temurin via winget), Gradle 9.9.3 Wrapper, and runs the Enterprise Governance Audit.
 .DESCRIPTION
     Designed for Windows workstations without a pre-installed JDK or Gradle binary.
 #>
@@ -16,52 +16,79 @@ function Refresh-SessionPath {
     $env:Path = "$machinePath;$userPath"
 }
 
-function Get-JavaMajorVersion {
-    $javaCmd = Get-Command java -ErrorAction SilentlyContinue
-    if (-not $javaCmd) { return 0 }
-    $verOut = & java -version 2>&1 | Out-String
+function Get-JavaMajorFromExe {
+    param([string]$JavaExe)
+    if (-not $JavaExe -or -not (Test-Path $JavaExe)) { return 0 }
+    $verOut = & $JavaExe -version 2>&1 | Out-String
     if ($verOut -match 'version "(\d+)') {
         return [int]$Matches[1]
     }
     return 0
 }
 
-$javaMajor = Get-JavaMajorVersion
-if ($javaMajor -lt 25) {
-    Write-Host "Java 25+ not detected on PATH (found: $javaMajor). Installing Eclipse Temurin 25 JDK via winget..." -ForegroundColor Yellow
+function Find-ExistingJava25Home {
+    $cmd = Get-Command java -ErrorAction SilentlyContinue
+    if ($cmd -and (Get-JavaMajorFromExe $cmd.Source) -ge 25) {
+        return Split-Path -Parent (Split-Path -Parent $cmd.Source)
+    }
+    $adoptiumRoot = "C:\Program Files\Eclipse Adoptium"
+    if (Test-Path $adoptiumRoot) {
+        $dirs = Get-ChildItem -Path $adoptiumRoot -Directory -Filter "jdk-25*" | Sort-Object Name -Descending
+        foreach ($d in $dirs) {
+            if ((Get-JavaMajorFromExe (Join-Path $d.FullName "bin\java.exe")) -ge 25) {
+                return $d.FullName
+            }
+        }
+    }
+    return $null
+}
+
+$javaHome25 = Find-ExistingJava25Home
+if (-not $javaHome25) {
+    Write-Host "Java 25+ not detected. Installing Eclipse Temurin 25 JDK via winget..." -ForegroundColor Yellow
     winget install -e --id EclipseAdoptium.Temurin.25.JDK --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { throw "winget install EclipseAdoptium.Temurin.25.JDK failed with exit code $LASTEXITCODE" }
     Refresh-SessionPath
-    $javaMajor = Get-JavaMajorVersion
-    if ($javaMajor -lt 25) {
-        Write-Warning "Temurin 25 was installed, but PATH may require opening a new terminal if java is still not found."
-        exit 1
+    $javaHome25 = Find-ExistingJava25Home
+    if (-not $javaHome25) {
+        throw "Temurin 25 was installed, but java.exe >= 25 was not found on PATH or under C:\Program Files\Eclipse Adoptium."
     }
 }
-Write-Host "Detected Java $javaMajor LTS." -ForegroundColor Green
+
+$javaBin = Join-Path $javaHome25 "bin"
+$env:JAVA_HOME = $javaHome25
+if ($env:Path -notlike "*$javaBin*") {
+    $env:Path = "$javaBin;$env:Path"
+}
+
+Write-Host "Active JAVA_HOME: $env:JAVA_HOME" -ForegroundColor Green
+& java -version
 
 if (-not (Test-Path "$RepoRoot\gradlew.bat")) {
     Write-Host "Gradle wrapper not found. Bootstrapping Gradle 9.9.3 wrapper..." -ForegroundColor Yellow
     $gradleCmd = Get-Command gradle -ErrorAction SilentlyContinue
-    if ($gradleCmd) {
-        & gradle wrapper --gradle-version 9.9.3
-    } else {
-        $bootstrapDir = Join-Path $env:TEMP "gradle-9.9.3-bootstrap"
-        $zipPath = Join-Path $env:TEMP "gradle-9.9.3-bin.zip"
-        if (-not (Test-Path "$bootstrapDir\gradle-9.9.3\bin\gradle.bat")) {
-            Write-Host "Downloading Gradle 9.9.3..." -ForegroundColor Yellow
-            Invoke-WebRequest -Uri "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip" -OutFile $zipPath
-            Expand-Archive -Path $zipPath -DestinationPath $bootstrapDir -Force
-            Remove-Item $zipPath -Force
-        }
-        & "$bootstrapDir\gradle-9.9.3\bin\gradle.bat" wrapper --gradle-version 9.9.3
+    if (-not $gradleCmd) {
+        Write-Host "Installing Gradle via winget..." -ForegroundColor Yellow
+        winget install -e --id Gradle.Gradle --accept-source-agreements --accept-package-agreements
+        if ($LASTEXITCODE -ne 0) { throw "winget install Gradle.Gradle failed with exit code $LASTEXITCODE" }
+        Refresh-SessionPath
+        $gradleCmd = Get-Command gradle -ErrorAction SilentlyContinue
     }
+    if (-not $gradleCmd) {
+        throw "Gradle binary not found on PATH after installation."
+    }
+    & $gradleCmd.Source wrapper --gradle-version 9.9.3
+    if ($LASTEXITCODE -ne 0) { throw "gradle wrapper --gradle-version 9.9.3 failed with exit code $LASTEXITCODE" }
 }
 
-Write-Host "Running full Enterprise Governance Audit (Unit Tests + Quarkus CLI Tests + ArchUnit)..." -ForegroundColor Cyan
-& "$RepoRoot\gradlew.bat" enterpriseGovernanceAudit :aoc-runner:quarkusBuild
+Write-Host "`nRunning full Enterprise Governance Audit (Unit Tests + Quarkus CLI Tests + ArchUnit)..." -ForegroundColor Cyan
+& "$RepoRoot\gradlew.bat" enterpriseGovernanceAudit :aoc-runner:quarkusBuild --no-daemon
+if ($LASTEXITCODE -ne 0) { throw "enterpriseGovernanceAudit / quarkusBuild failed with exit code $LASTEXITCODE" }
 
 Write-Host "`nExecuting Day 00 Part 1 via Quarkus Runner JAR..." -ForegroundColor Cyan
 & java -jar "$RepoRoot\aoc-runner\build\quarkus-app\quarkus-run.jar" --day=0 --part=1
+if ($LASTEXITCODE -ne 0) { throw "Day 00 Part 1 CLI execution failed with exit code $LASTEXITCODE" }
 
 Write-Host "`nExecuting Day 00 Part 2 via Quarkus Runner JAR..." -ForegroundColor Cyan
 & java -jar "$RepoRoot\aoc-runner\build\quarkus-app\quarkus-run.jar" --day=0 --part=2
+if ($LASTEXITCODE -ne 0) { throw "Day 00 Part 2 CLI execution failed with exit code $LASTEXITCODE" }

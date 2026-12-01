@@ -1,6 +1,6 @@
 pluginManagement {
-    val quarkusPluginId: String by settings
-    val quarkusPluginVersion: String by settings
+    val quarkusPluginId = providers.gradleProperty("quarkusPluginId").get()
+    val quarkusPluginVersion = providers.gradleProperty("quarkusPluginVersion").get()
     repositories {
         mavenCentral()
         gradlePluginPortal()

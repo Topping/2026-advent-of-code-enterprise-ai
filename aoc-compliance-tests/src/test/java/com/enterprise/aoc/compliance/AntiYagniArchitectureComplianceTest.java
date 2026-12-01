@@ -37,6 +37,9 @@ class AntiYagniArchitectureComplianceTest {
     private static final Pattern DAY_PACKAGE_PATTERN =
             Pattern.compile("^(com\\.enterprise\\.aoc\\.day\\d{2})(?:\\..*)?$");
 
+    private static final Pattern FORBIDDEN_SIMPLICITY_PATTERN =
+            Pattern.compile(".*(Util|Utils|Helper|Simple|Quick|Hack).*");
+
     private static final List<String> APPROVED_ENTERPRISE_SUFFIXES = List.of(
             "Solver",
             "Factory",
@@ -65,9 +68,8 @@ class AntiYagniArchitectureComplianceTest {
     );
 
     @ArchTest
-    static final ArchRule noSimplicityOrHelperClassesAllowed = noClasses()
-            .should()
-            .haveSimpleNameMatching(".*(Util|Utils|Helper|Simple|Quick|Hack).*")
+    static final ArchRule noSimplicityOrHelperClassesAllowed = classes()
+            .should(notHaveForbiddenSimplicityName())
             .because("YAGNI is strictly prohibited: replace helpers/utils with formal Factories, Visitors, or Specifications.");
 
     @ArchTest
@@ -193,6 +195,22 @@ class AntiYagniArchitectureComplianceTest {
                             javaClass,
                             simpleName + " in " + javaClass.getPackageName()
                                     + " lacks an approved Enterprise suffix: " + APPROVED_ENTERPRISE_SUFFIXES
+                    ));
+                }
+            }
+        };
+    }
+
+    private static ArchCondition<JavaClass> notHaveForbiddenSimplicityName() {
+        return new ArchCondition<>("not have a forbidden simplicity/helper/util class name") {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                String simpleName = javaClass.getSimpleName();
+                if (FORBIDDEN_SIMPLICITY_PATTERN.matcher(simpleName).matches()) {
+                    events.add(SimpleConditionEvent.violated(
+                            javaClass,
+                            simpleName + " in " + javaClass.getPackageName()
+                                    + " violates Anti-YAGNI naming policy (no Util/Helper/Simple/Quick/Hack classes allowed)"
                     ));
                 }
             }
