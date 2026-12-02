@@ -24,6 +24,7 @@ include(
     ":aoc-core-infrastructure",
     ":aoc-day-00",
     ":aoc-day-01",
+    ":aoc-day-02",
     ":aoc-runner",
     ":aoc-compliance-tests"
 )

@@ -55,4 +55,14 @@ class EnterpriseAocCliCommandTest {
         assertTrue(output.contains("CDI_INTERCEPTOR_ASPECT"), () -> "Missing CDI interceptor audit:\n" + output);
         assertTrue(output.contains("SCOPED_VALUE_CONTEXT"), () -> "Missing JEP 506 ScopedValue audit:\n" + output);
     }
+
+    @Test
+    @Launch({"--day=2", "--part=1"})
+    void cliDeliversDay02Part1WithCdiInterceptorAudit(LaunchResult result) {
+        assertEquals(0, result.exitCode());
+        String output = result.getOutput();
+        assertTrue(output.contains("VERIFIED ANSWER     : 16"), () -> "Unexpected output:\n" + output);
+        assertTrue(output.contains("CDI_INTERCEPTOR_ASPECT"), () -> "Missing CDI interceptor audit:\n" + output);
+        assertTrue(output.contains("SCOPED_VALUE_CONTEXT"), () -> "Missing JEP 506 ScopedValue audit:\n" + output);
+    }
 }
