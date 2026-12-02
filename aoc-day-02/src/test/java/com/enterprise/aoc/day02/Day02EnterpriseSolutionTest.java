@@ -58,8 +58,9 @@ class Day02EnterpriseSolutionTest {
         var streamGathererFactory = new EnterpriseStreamGathererFactory();
         flyweightCache = new Day02ChromaticWaypointFlyweightCache();
         var validInstructionSpecification = new Day02ValidChromaticInstructionSpecification();
+        var nonEmptyProgramSpecification = new Day02NonEmptyProgramSpecification();
         var visitor = new Day02WaypointAstVisitor();
-        forwardStrategy = new Day02ForwardCyclicDistanceStrategy(visitor);
+        forwardStrategy = new Day02ForwardCyclicDistanceStrategy(visitor, nonEmptyProgramSpecification);
         var strategyFactory = new Day02TraversalStrategyAbstractFactory(forwardStrategy);
 
         var part1Solver = new Day02Part1EnterpriseSolver(
