@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":aoc-core-infrastructure"))
     implementation(project(":aoc-day-00"))
     implementation(project(":aoc-day-01"))
+    implementation(project(":aoc-day-02"))
 
     implementation("io.quarkus:quarkus-picocli")
     implementation("io.quarkus:quarkus-arc")
